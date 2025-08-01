@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Razorpay Test Payment</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <button id="pay-button">Pay Now</button>
+
+  <script>
+    document.getElementById('pay-button').onclick = function () {
+      var options = {
+        "key": "rzp_test_", // Razorpay Test Key ID
+        "amount": "49900", // Amount in paisa
+        "currency": "INR",
+        "name": "Healboxx",
+        "description": "Test Transaction",
+        "order_id": "order_", // Razorpay Order ID
+        "handler": function (response) {
+  alert("Payment successful!");
+
+  fetch("http://localhost:3000/v1/appointment/verify-payment", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer" 
+    },
+    body: JSON.stringify({
+      razorpay_order_id: response.razorpay_order_id,
+      razorpay_payment_id: response.razorpay_payment_id,
+      razorpay_signature: response.razorpay_signature
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert("Verification success: " + JSON.stringify(data));
+  })
+  .catch(err => {
+    console.error("Verification failed", err);
+    alert("Verification failed. Check console.");
+  });
+}
+,
+        "prefill": {
+          "name": "Test User",
+          "email": "test@example.com",
+          "contact": "7305799500"
+        },
+        "theme": {
+          "color": "#3399cc"
+        }
+      };
+      var rzp1 = new Razorpay(options);
+      rzp1.open();
+    }
+  </script>
+</body>
+</html>
